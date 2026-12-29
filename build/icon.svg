@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E1726"/>
+      <stop offset="0.55" stop-color="#0A111C"/>
+      <stop offset="1" stop-color="#070C14"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.24" cy="0.16" r="0.75">
+      <stop offset="0" stop-color="#34D399" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.82" cy="0.9" r="0.7">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="0.1" y1="0.1" x2="0.9" y2="0.9">
+      <stop offset="0" stop-color="#8CF5C4"/>
+      <stop offset="0.5" stop-color="#34D9B0"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="cursor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2FFF9"/>
+      <stop offset="1" stop-color="#9CF5CB"/>
+    </linearGradient>
+  </defs>
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="url(#bg)"/>
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="url(#glowA)"/>
+  <rect x="32" y="32" width="960" height="960" rx="224" fill="url(#glowB)"/>
+  <rect x="58" y="58" width="908" height="908" rx="200" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="10"/>
+  <path d="M 372 296 L 232 512 L 372 728" fill="none" stroke="url(#mark)" stroke-width="124" stroke-linecap="round" stroke-linejoin="round" opacity="0.16"/>
+  <path d="M 652 296 L 792 512 L 652 728" fill="none" stroke="url(#mark)" stroke-width="124" stroke-linecap="round" stroke-linejoin="round" opacity="0.16"/>
+  <path d="M 372 296 L 232 512 L 372 728" fill="none" stroke="url(#mark)" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 652 296 L 792 512 L 652 728" fill="none" stroke="url(#mark)" stroke-width="100" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="458" y="406" width="108" height="212" rx="40" fill="url(#cursor)"/>
+</svg>
