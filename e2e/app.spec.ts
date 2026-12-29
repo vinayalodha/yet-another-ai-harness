@@ -445,6 +445,13 @@ test('end-to-end coding harness workflow', async () => {
     await expect(window.locator('.key-status-line')).toContainText('••••-key');
     await expect(window.locator('#settings-base-url')).toHaveCount(0);
     await expect(window.locator('.rail-btn[aria-label="Config"]')).toHaveAttribute('data-state', 'active');
+    await expect(window.locator('.mcp-json-input')).toBeVisible();
+    await expect(window.locator('.config-path-value')).toContainText('config.json');
+    await window.getByRole('tab', { name: 'Config file' }).click();
+    await expect(window.locator('.config-raw-editor')).toBeVisible();
+    await expect(window.locator('.config-raw-editor')).toHaveValue(/"providers"/);
+    await window.getByRole('tab', { name: 'Settings' }).click();
+    await expect(window.locator('.config-raw-editor')).toHaveCount(0);
     await window.getByRole('button', { name: 'Refresh list', exact: true }).click();
     await expect(window.locator('.config-main .field-desc').filter({ hasText: '5 models loaded' })).toBeVisible();
     await window.locator('.config-main .combobox-trigger').click();

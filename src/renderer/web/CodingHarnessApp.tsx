@@ -511,12 +511,6 @@ export default function CodingHarnessApp() {
       <Tabs.Content value="config" className="view-content">
         <ConfigurationView
           settings={settings}
-          activeChat={activeChat}
-          activeChatId={activeChatId}
-          chats={chats}
-          running={Boolean(running)}
-          busyAction={busyAction}
-          onSelectWorkspace={handleActivateChat}
           onSaved={handleSettingsSaved}
           showToast={showToast}
         />

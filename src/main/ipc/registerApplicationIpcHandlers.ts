@@ -21,6 +21,15 @@ function registerSettingsHandlers({ ipcMain, configStore, nativeTheme, modelsCac
   });
 }
 
+function registerRawConfigHandlers({ ipcMain, configStore, nativeTheme }: any) {
+  ipcMain.handle('config:getRaw', () => configStore.getRawConfigText());
+  ipcMain.handle('config:saveRaw', async (_event, payload) => {
+    const settings = await configStore.saveRawConfigText(readString(payload && payload.rawText));
+    nativeTheme.themeSource = themeSourceFor(settings.theme);
+    return settings;
+  });
+}
+
 function registerModelProviderHandlers({ ipcMain, configStore, providerRegistry, modelsCache }) {
   ipcMain.handle('models:list', async (_event, options: any = {}) => {
     const providerId = readString(options.providerId) || configStore.getPublic().provider;
@@ -207,6 +216,7 @@ function registerTerminalHandlers({ ipcMain, chatStore, terminalManager }) {
 function registerApplicationIpcHandlers(dependencies) {
   const modelsCache = new Map();
   registerSettingsHandlers({ ...dependencies, modelsCache });
+  registerRawConfigHandlers(dependencies);
   registerModelProviderHandlers({ ...dependencies, modelsCache });
   registerChatHistoryHandlers(dependencies);
   registerGitHandlers(dependencies);

@@ -13,9 +13,24 @@ The UI is built with [Atom UI](https://atom-ui.com) headless React primitives (`
 - esbuild for main/preload/renderer bundling
 - Playwright for end-to-end UI automation
 
-## Quick start
+## Install
 
 Requirements: Node.js 22.12+, `git` on your `PATH` for the Git view, and at least one provider (for the default setup, an [OpenRouter API key](https://openrouter.ai/keys)).
+
+Install globally from npm and run `yaah`:
+
+```bash
+npm install -g yet-another-ai-harness
+yaah
+```
+
+Or run without installing:
+
+```bash
+npx yet-another-ai-harness
+```
+
+### Run from source
 
 ```bash
 npm install
@@ -41,19 +56,22 @@ The left icon rail has four views:
   - Auto-growing message composer with a **Stop** button while a turn is running.
   - Sidebar footer: active provider/key status and **Settings**.
 - **Git**
-  - Changed-files list scoped to the active chat's workspace directory inside its git repository, with branch and status badges.
-- Refreshes automatically whenever Git becomes active or the active chat changes, plus manual refresh.
+  - Changed-files list scoped to the active chat's workspace directory inside its git repository, with branch and status badges, plus a workspace picker for existing chats.
+  - Refreshes automatically whenever Git becomes active or the active chat changes, plus manual refresh (`⌘R` / `Ctrl+R`).
   - Line-numbered diff viewer with tracked diffs and synthetic diffs for untracked files.
-  - Refresh button (or `⌘R` / `Ctrl+R`).
+  - Stage/unstage files, revert changes, commit staged changes, and create branches.
+  - Checkpoints captured before write/edit/command tool calls can be listed and restored.
 - **Terminal**
-  - Persistent shell attached to the active chat's workspace.
+  - Persistent shell attached to the active chat's workspace, with a workspace picker for existing chats.
   - Streaming command output, command status/exit codes, `cd`/environment persistence, command history (`↑`/`↓`), Restart, and Clear (`⌘L` / `Ctrl+L`).
   - Shell sessions persist while switching views and are stopped when the app/window closes.
 - **Config**
-  - Configuration form rendered in the main panel, with a side summary of the active workspace and connection.
-  - Provider select, model Atom `Combobox` with full refreshed model list (type-to-filter, keyboard navigation, free-form entry), base URL, and API key.
+  - Global configuration in the main panel. Workspaces remain chat-scoped and are not stored in the global config.
+  - **Settings** tab: provider select, model Atom `Combobox` with full refreshed model list (type-to-filter, keyboard navigation, free-form entry), base URL, and API key.
   - **Theme** — `System` (default), `Light`, or `Dark`.
   - **Show reasoning in output** — controls collapsible reasoning blocks for live and historical turns.
+  - **MCP servers** JSON editor with a **GitHub MCP quick setup** token field and **Use GitHub example** preset.
+  - **Config file** tab: the complete `config.json` as an editable JSON block with Load/Save, plus the config file path.
   - **Save** applies changes; **Discard** resets unsaved edits.
   - Keyboard shortcuts reference.
 
@@ -70,6 +88,8 @@ The left icon rail has four views:
 | Focus chat composer | `⌘K` | `Ctrl+K` |
 | Clear terminal | `⌘L` | `Ctrl+L` |
 | Refresh git status | `⌘R` | `Ctrl+R` |
+| Command palette | `⌘⇧P` | `Ctrl+Shift+P` |
+| Previous / next chat | `⌘⌥↑` / `⌘⌥↓` | `Ctrl+Alt+↑` / `Ctrl+Alt+↓` |
 
 Shortcuts are also shown in rail tooltips and in the Config view.
 
@@ -128,7 +148,7 @@ A client only needs:
 
 ## MCP integration
 
-CodePilot can connect to stdio-based [Model Context Protocol](https://modelcontextprotocol.io) servers. Add them to `mcpServers` in `config.json`:
+Yet Another AI Harness can connect to stdio-based [Model Context Protocol](https://modelcontextprotocol.io) servers. Add them to `mcpServers` in `config.json`, edit the JSON in **Config → Settings → MCP servers**, or use the **GitHub MCP quick setup** field / **Use GitHub example** preset. The complete config file can also be edited as raw JSON in **Config → Config file**.
 
 ```json
 {
@@ -213,7 +233,7 @@ src/
         GitSidebar.tsx                   Branch, changed files, refresh control
         GitMainPanel.tsx                 Diff window and repository states
         TerminalView.tsx                 Terminal sidebar, output, composer, history
-        ConfigurationView.tsx            Main-panel config form and shortcuts reference
+        ConfigurationView.tsx            Main-panel global config form and shortcuts reference
         ProviderConnectionFields.tsx     Provider, base URL, Atom Combobox model fields
         ApiKeyField.tsx                  API key input and status
         AppearanceSettingsSection.tsx    Theme and reasoning preferences
@@ -291,11 +311,13 @@ Per the project standards there are no unit tests. Verification is done through 
 - upstream error display and rollback
 - reasoning output and the show-reasoning config flag
 - new-chat folder flow (Electron dialog stubbed), history isolation, switching, and deletion
-- main-panel Config form, full model dropdown after refresh, Ollama/OpenAI-compatible forms, and discard
+- main-panel Config form, full model dropdown after refresh, Ollama/OpenAI-compatible forms, raw Config file tab, and discard
 - Light/System theme switching
 - Terminal attach, command execution, `pwd`, clear, and persistence
-- Git changed files, tracked diff, untracked synthetic diff, and refresh
-- keyboard shortcuts for views, new chat, composer focus, clear, and refresh
+- Git changed files, tracked diff, untracked synthetic diff, staging/commits/branches, workspace scoping and refresh
+- checkpoint restore and command palette actions
+- keyboard shortcuts for views, new chat, composer focus, clear, refresh, and chat cycling
+- voice input, slash commands, prompt guard, and chat pin/rename
 
 Playwright needs a desktop session (on headless Linux use `xvfb-run`). Electron's own Chromium is used, so no browser downloads are required.
 
@@ -315,14 +337,16 @@ Set `YAAH_SMOKE_SCREENSHOT=/tmp/yaah.png` to capture a screenshot.
 - External links open in the system browser; in-app navigation is blocked.
 - Saved provider keys are only used by the main process and are never returned by `settings:get` (only a last-4 hint and storage source).
 - Prompt input is checked by a safety filter (`src/main/service/promptGuard.ts`) that blocks high-confidence abuse patterns: destructive root/home deletions, disk wipes, fork bombs, permission stripping on `/`, prompt-injection/system-prompt extraction attempts, jailbreak instructions, malware/credential-theft requests, secret exfiltration, control-character abuse, and repeated-character spam. Blocked prompts never reach the provider.
+- Tool output is redacted for common secrets before being sent back to the model.
+- Provider API keys are encrypted with Electron `safeStorage` when available; MCP server environment variables in `config.json` are not encrypted, so avoid sharing your config file.
 
 ## Limitations
 
 - The selected model must support tool calling. `openrouter/auto` is a convenient default; for Ollama use a pulled tool-capable model.
 - Reasoning is shown only when a provider streams recognizable reasoning fields. Stored reasoning is capped at 50,000 characters per turn.
 - Chat history persists locally; there is no cloud sync or export/import UI.
-- Long conversations are capped at the recent 240 messages; there is no token-based context compaction yet.
-- The Git view is read-only (status + diffs). Untracked files use synthetic new-file diffs; large/binary files show a notice.
+- Long conversations keep the recent 240 messages and compact older context into a summary when approaching the model context budget.
+- The Git view supports staging, reverting, committing, branching, and checkpoint restore; untracked files use synthetic new-file diffs and large/binary files show a notice.
 - The Ollama provider uses streaming `/v1/chat/completions` without `stream_options`; usage totals appear only if the server sends usage data. The OpenAI-compatible provider sends `stream_options: { include_usage: true }`.
 - The terminal is a pipe-based persistent shell (not a full PTY), so interactive full-screen programs that require a TTY are not supported; Restart starts a fresh shell and cancels a running command.
-- No packaged installers yet; run from source with `npm start`.
+- Native installers are not yet provided; install from npm (`yaah`) or run from source with `npm start`.

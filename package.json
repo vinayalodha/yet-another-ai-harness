@@ -3,7 +3,7 @@
   "productName": "Yet Another AI Harness",
   "version": "0.1.0",
   "description": "A simple Electron AI coding agent harness with a pluggable model-provider architecture.",
-  "private": true,
+  "private": false,
   "main": "dist/main/main.js",
   "scripts": {
     "build": "node scripts/build-renderer.js && node scripts/build-electron.js",
@@ -12,7 +12,8 @@
     "test:e2e": "npm run build && playwright test",
     "typecheck": "tsc --noEmit",
     "check": "tsc --noEmit && node --check scripts/build-app-icons.js && node --check scripts/build-electron.js && node --check scripts/build-renderer.js && npm run build",
-    "build:icons": "electron scripts/build-app-icons.js"
+    "build:icons": "electron scripts/build-app-icons.js",
+    "prepublishOnly": "npm run build"
   },
   "engines": {
     "node": ">=22.12.0"
@@ -22,14 +23,25 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "electron": "^45.8.2",
     "esbuild": "^0.28.2",
+    "ffmpeg-static": "^5.3.0",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2"
   },
   "dependencies": {
     "@flowstack-ui/atom": "^0.27.3",
+    "electron": "^45.8.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
-  }
+  },
+  "bin": {
+    "yaah": "bin/yaah.js"
+  },
+  "files": [
+    "dist",
+    "build/icon.png",
+    "build/icon.icns",
+    "bin",
+    "README.md"
+  ]
 }

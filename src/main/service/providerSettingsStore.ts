@@ -280,6 +280,35 @@ class ProviderSettingsStore {
     return this.legacyWorkspace;
   }
 
+  getRawConfigText(): string {
+    return JSON.stringify(this.config, null, 2);
+  }
+
+  async saveRawConfigText(rawText: string): Promise<any> {
+    let parsed;
+    try {
+      parsed = JSON.parse(String(rawText || ''));
+    } catch (err: any) {
+      throw new Error(`Config is not valid JSON: ${err.message}`);
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Config must be a JSON object.');
+    }
+    if (parsed.mcpServers !== undefined && (typeof parsed.mcpServers !== 'object' || Array.isArray(parsed.mcpServers))) {
+      throw new Error('mcpServers must be an object keyed by server name.');
+    }
+    const { config } = this._normalizeConfig(parsed);
+    const previous = this.config;
+    this.config = config;
+    try {
+      await this.persist();
+    } catch (err: any) {
+      this.config = previous;
+      throw new Error(`Could not save config: ${err.message}`);
+    }
+    return this.getPublic();
+  }
+
   _publicProvider(def: any): any {
     const entry = this.config.providers[def.id] || defaultProviderEntry(def);
     const meta = this._getKeyMeta(def.id);
@@ -305,6 +334,8 @@ class ProviderSettingsStore {
       showReasoning: this.config.showReasoning,
       providers,
       mcpServers: Object.entries(this.config.mcpServers || {}).map(([name, entry]: any) => ({ name, command: entry.command, args: Array.isArray(entry.args) ? entry.args : [] })),
+      mcpServersConfig: this.config.mcpServers || {},
+      configFilePath: this.file,
     };
   }
 

@@ -10,6 +10,7 @@ function initialProviderSetup(settings) {
     baseUrl: (provider && provider.baseUrl) || '',
     theme: (settings && settings.theme) || 'system',
     showReasoning: !settings || settings.showReasoning !== false,
+    mcpServersText: JSON.stringify((settings && settings.mcpServersConfig) || {}, null, 2),
   };
 }
 
@@ -33,6 +34,7 @@ export function useModelProviderSettingsForm({ settings, open, onSaved, onClose,
   const [apiKey, setApiKey] = useState('');
   const [theme, setTheme] = useState(initial.theme);
   const [showReasoning, setShowReasoning] = useState(initial.showReasoning);
+  const [mcpServersText, setMcpServersText] = useState(initial.mcpServersText);
   const [models, setModels] = useState([]);
   const [modelsFor, setModelsFor] = useState(null);
   const [modelsLoading, setModelsLoading] = useState(false);
@@ -58,6 +60,7 @@ export function useModelProviderSettingsForm({ settings, open, onSaved, onClose,
     setBaseUrl(setup.baseUrl);
     setTheme(setup.theme);
     setShowReasoning(setup.showReasoning);
+    setMcpServersText(setup.mcpServersText);
     setApiKey('');
     resetModelList();
     setFormError('');
@@ -65,7 +68,7 @@ export function useModelProviderSettingsForm({ settings, open, onSaved, onClose,
 
   useEffect(() => {
     if (open && settings) resetForm();
-  }, [open]);
+  }, [open, settings]);
 
   const providerList: any[] = settings ? Object.values(settings.providers || {}) : [];
   const provider: any = providerList.find((item: any) => item.id === providerId) || providerList[0] || null;
@@ -104,13 +107,30 @@ export function useModelProviderSettingsForm({ settings, open, onSaved, onClose,
 
   const validateForm = () => {
     if (!model.trim()) return { error: 'Model must not be empty.' };
-    if (!provider.baseUrlEditable) return { error: '', baseUrlValue: '' };
+    let mcpServers;
+    try {
+      mcpServers = JSON.parse(mcpServersText.trim() || '{}');
+      if (!mcpServers || typeof mcpServers !== 'object' || Array.isArray(mcpServers)) {
+        throw new Error('expected a JSON object keyed by server name');
+      }
+      if (
+        mcpServers.mcpServers &&
+        typeof mcpServers.mcpServers === 'object' &&
+        !Array.isArray(mcpServers.mcpServers) &&
+        Object.keys(mcpServers).length === 1
+      ) {
+        mcpServers = mcpServers.mcpServers;
+      }
+    } catch (err) {
+      return { error: `MCP servers must be valid JSON: ${cleanError(err)}` };
+    }
+    if (!provider.baseUrlEditable) return { error: '', baseUrlValue: '', mcpServers };
     const base = validateBaseUrl(baseUrl);
-    return { error: base.error, baseUrlValue: base.value };
+    return { error: base.error, baseUrlValue: base.value, mcpServers };
   };
 
-  const buildSettingsPatch = (baseUrlValue) => {
-    const patch: any = { provider: providerId, providerId, model: model.trim(), theme, showReasoning };
+  const buildSettingsPatch = (baseUrlValue, mcpServers) => {
+    const patch: any = { provider: providerId, providerId, model: model.trim(), theme, showReasoning, mcpServers };
     if (provider.baseUrlEditable) patch.baseUrl = baseUrlValue;
     if (apiKey.trim()) patch.apiKey = apiKey.trim();
     return patch;
@@ -125,7 +145,7 @@ export function useModelProviderSettingsForm({ settings, open, onSaved, onClose,
     }
     setSaving(true);
     try {
-      const next = await window.codingHarness.updateSettings(buildSettingsPatch(validation.baseUrlValue));
+      const next = await window.codingHarness.updateSettings(buildSettingsPatch(validation.baseUrlValue, validation.mcpServers));
       onSaved(next);
       showToast('Settings saved.');
       if (onClose) onClose();
@@ -165,6 +185,8 @@ export function useModelProviderSettingsForm({ settings, open, onSaved, onClose,
     theme,
     setTheme,
     showReasoning,
+    mcpServersText,
+    setMcpServersText,
     setShowReasoning,
     models,
     modelsFor,

@@ -36,6 +36,8 @@ contextBridge.exposeInMainWorld('codingHarness', {
   restoreCheckpoint: (id) => ipcRenderer.invoke('checkpoints:restore', { id }),
   mcpStatus: () => ipcRenderer.invoke('mcp:status'),
   mcpRefresh: () => ipcRenderer.invoke('mcp:refresh'),
+  getRawConfig: () => ipcRenderer.invoke('config:getRaw'),
+  saveRawConfig: (rawText) => ipcRenderer.invoke('config:saveRaw', { rawText }),
 
   onAgentEvent: (callback) => {
     const listener = (_event, payload) => callback(payload);
